@@ -1,0 +1,11 @@
+data/raw/
+data/processed/
+outputs/*
+!outputs/.gitkeep
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.DS_Store
+.pytest_cache/
+presentation-files/
