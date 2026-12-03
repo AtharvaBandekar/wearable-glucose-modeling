@@ -1,0 +1,86 @@
+# Wearable-informed post-meal glucose forecasting: transformer component
+
+*Draft for the BIOINF 520 report. Items marked **[TODO]** need results that are still pending: the fine-tuning improvement runs and the ODE / hybrid models.*
+
+## Research question
+Do wearable signals (heart rate, activity) improve the prediction of post-meal glucose beyond glucose history and meal information? We answer this with a pretrained transformer forecaster, compared against simple baselines here and against a physiological ODE model and an ODE–transformer hybrid (Atharva's part).
+
+## Data
+- **CGMacros** (PhysioNet v1.0.0): 45 adults (15 healthy, 16 prediabetes, 14 type 2 diabetes), followed for a median of 10.6 days.
+  - Continuous glucose (Dexcom G6, native 5-min sampling).
+  - Wrist-worn heart rate, activity calories and METs.
+  - 1,699 logged meals with macronutrients.
+- **GlucoFM-Bench**: 10 other CGM studies (484 people, 2.7 M readings), used only for glucose-only pretraining. CGMacros is part of GlucoFM-Bench and was removed from the pretraining data so that no test participant was seen during pretraining.
+
+Data facts are in `outputs/data_report.md` and `figures/data_*.png`. Coverage: 90% of steps have a real glucose reading; heart rate is recorded 87% of the time, activity calories 92%, METs 71% (11 participants have none). Glucose is in 70–180 mg/dL 96% of the time for the healthy group and 68% for the T2D group.
+
+## Preprocessing
+1. Everything is put on a 5-min grid: heart rate and METs are averaged, activity calories summed.
+2. Glucose gaps of 15 min or less are linearly filled. Longer gaps split the series. Filled values are never used as targets.
+3. Each wearable signal carries a "recorded / missing" indicator instead of being filled with zeros.
+4. Meals are events at their start time (log-scaled macros × share consumed). Implausible entries were capped (e.g. carbs at 200 g; 48 meals).
+5. Input windows are 6 h of history; the target is the next 60 min (12 steps).
+6. **Leakage control:**
+   - 5-fold cross-validation split by participant and stratified by health group, with 6 validation participants per fold for early stopping.
+   - Feature scaling is fitted on training participants only.
+   - Glucose uses a fixed scale (140 ± 50 mg/dL), identical in pretraining and fine-tuning.
+
+## Model and training
+- **Architecture:** a patch transformer: 30-min patches, 3 encoder layers, d = 96, about 350 k parameters.
+  - Glucose and covariates have separate patch embeddings. The covariate embedding starts at zero, so a glucose-only pretrained model can take meals and wearables without changing its initial behaviour.
+  - Two learned "future" tokens predict the glucose change from the last reading at each 5-min step.
+  - A second head outputs a non-negative activity effect a(t) for the hybrid.
+- **Loss:** L1 on the predicted change, over real readings only.
+- **Optimisation:** AdamW (lr 3e-4, weight decay 1e-4), one-cycle learning-rate schedule, gradient clipping at 1, early stopping on validation participants (patience 8; 4 in pretraining), keeping the best checkpoint.
+- **Ablation:**
+  - T1: glucose only, trained from scratch
+  - T2: glucose only, pretrained
+  - T3: T2 + meals
+  - T4: T3 + wearables
+  - T3f / T4f: same as T3 / T4, but the model also receives the meals and activity recorded during the forecast hour. This "scenario" mode matches how the ODE is driven by observed activity, and is reported separately from true forecasts.
+- **Baselines:** last value carried forward, linear extrapolation, and ridge regression on glucose lags (+ meals, + wearables).
+- **Metrics:**
+  - MAE / RMSE at 30 and 60 min, computed per participant and then averaged.
+  - Post-meal subset: forecasts made 0–3 h after a meal.
+  - Meal response: peak, iAUC and time-to-peak error over 60 min, for the forecast made at each meal.
+  - Paired Wilcoxon tests across participants.
+
+## Results
+**Training** (`figures/fig5_training_curves.png`):
+- Pretraining reduced validation MAE from 12.8 to 11.5 mg/dL in 11 epochs.
+- In fine-tuning the best epoch came early (epochs 2–13) and validation error then rose: overfitting on only 30 training participants per fold.
+
+**Post-meal accuracy** (`figures/fig2_model_comparison.png`). Post-meal MAE in mg/dL:
+
+| Model | 30 min | 60 min | Meal peak error |
+|---|---|---|---|
+| Last value | 19.2 | 26.7 | 42.0 |
+| Ridge + meals + wearables | 16.2 | 23.1 | 30.0 |
+| T2 glucose, pretrained | 16.1 | 22.3 | 38.8 |
+| T3 + meals | 15.4 | 21.3 | 27.8 |
+| T4 + meals + wearables | 15.4 | 21.5 | 28.4 |
+| T3f + meals (scenario) | 15.3 | 21.3 | 25.6 |
+| T4f + meals + wearables (scenario) | 15.1 | 21.1 | 27.3 |
+
+**Main findings**
+1. The pretrained transformer beats every baseline. Meal information gives the largest gain (peak error −11 mg/dL from T2 to T3). Pretraining gives a small gain (T2 vs T1: −0.2 mg/dL).
+2. **Wearables add nothing when only past data is used.** T4 vs T3: no significant difference on any metric.
+3. **When activity after the meal is known, wearables reduce post-meal error, mainly when activity is high** (`figures/fig1_wearable_gain.png`):
+   - −0.47 mg/dL at 30 min (p = 0.006) and −0.38 mg/dL at 60 min (p = 0.023), with about 70% of participants improving.
+   - The effect is small (about 3%) and the p-values are not corrected for multiple comparisons.
+4. Wearables did not improve the predicted meal peak or iAUC.
+5. Errors grow with dysglycaemia (`figures/fig4_by_group.png`). T2D post-meal MAE is about 18 mg/dL at 30 min, vs 13 for healthy participants.
+
+**[TODO]** Fine-tuning improvements (lower learning rate, more dropout, frozen early layers; post-meal loss weighting): choose the setting by validation error, then report the test results here.
+
+**[TODO]** ODE and hybrid results on the same folds and meals, scored with the same code.
+
+## Limitations
+- 45 participants and about 10 days each: small differences cannot be resolved, and the transformer overfits during fine-tuning.
+- Scenario-mode results use activity that a real-time forecaster would not have yet.
+- Some glucose rises have no logged meal (see `figures/data_example_day.png`), which limits every model.
+- The 60-min meal-response window is shorter than the 2–3 h of a full post-meal response.
+- Multiple comparisons are uncorrected.
+
+## Reproducibility
+Every step is a script in `scripts/` (run order in `README.md`). GPU jobs are in `slurm/`. Random seeds are fixed (520).

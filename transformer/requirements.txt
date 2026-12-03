@@ -1,0 +1,11 @@
+# Pinned to the versions the pipeline was tested with on Great Lakes.
+# torch comes from the CUDA 12.4 index (runs on older GPU drivers than the default CUDA 13 wheels).
+--extra-index-url https://download.pytorch.org/whl/cu124
+torch==2.4.0+cu124
+numpy==2.0.1
+pandas==2.3.3
+pyarrow==26.0.1
+scikit-learn==1.9.1
+scipy==1.17.0
+pyyaml==6.0.2
+matplotlib==3.11.2
