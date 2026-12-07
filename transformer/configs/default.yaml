@@ -1,0 +1,57 @@
+# Shared settings -- agree changes with Atharva (ODE side) before editing.
+paths:
+  raw_cgmacros: data/raw/cgmacros/CGMacros
+  processed: data/processed/cgmacros_5min.parquet
+  bio: data/processed/participants.csv
+  splits: data/processed/splits.json
+  outputs: outputs
+
+data:
+  target_sensor: dexcom      # dexcom (native 5-min) | libre (native 15-min, interpolated)
+  max_fill_steps: 3          # fill glucose gaps <= 15 min; longer gaps split segments
+  min_segment_steps: 36      # drop segments shorter than 3 h
+  # A handful of logged meals are implausible (e.g. 2283 g carbs, 7986 kcal); cap rather than drop.
+  meal_caps: {carbs: 200, protein: 150, fat: 150, fiber: 50, meal_kcal: 2000}
+
+windows:
+  context_steps: 72          # 6 h of history at 5 min
+  horizon_steps: 12          # 60 min ahead
+  eval_horizons_min: [30, 60]
+  stride_train: 1
+  stride_eval: 1
+  postmeal_hours: 3          # forecast origin within 0-3 h after a meal -> "post-meal" window
+  use_future_covariates: false   # true = meals/activity in the horizon are given (scenario / hybrid mode)
+  glucose_scale: [140.0, 50.0]   # fixed (mean, sd) mg/dL -- identical for pretraining and fine-tuning
+  meal_response_min: 60          # peak / iAUC measured over this long after each meal (<= horizon)
+  high_activity_quantile: 0.75   # "high activity" = top quarter of post-meal horizon activity
+
+pretrain:
+  raw_dir: data/raw/glucofm_bench
+  processed: data/processed/pretrain_5min.parquet
+  exclude_datasets: [CGMacros]   # CGMacros is IN GlucoFM-Bench -> must exclude (test-participant leakage)
+  val_frac: 0.05                 # held-out pretraining subjects for early stopping
+  stride: 3                      # 15-min stride keeps epochs manageable (~0.9M windows)
+  max_epochs: 30
+  patience: 4
+
+splits:
+  n_folds: 5
+  n_val_per_fold: 5          # held-out training participants for early stopping / model selection
+  seed: 520
+
+model:
+  patch_len: 6               # 30-min patches
+  d_model: 96
+  n_heads: 4
+  n_layers: 3
+  dropout: 0.1
+  channels: [glucose, hr, act_kcal, mets, carbs, protein, fat, fiber]
+
+train:
+  batch_size: 256
+  lr: 3.0e-4
+  weight_decay: 1.0e-4
+  max_epochs: 60
+  patience: 8
+  seed: 520
+  device: auto

@@ -1,0 +1,21 @@
+# Data: CGMacros and GlucoFM-Bench are CC BY-NC-SA 4.0 -- rebuild with scripts/00_download_data.sh
+data/raw/
+data/processed/
+*.parquet
+*.npz
+
+# Environment, caches, logs
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+slurm/logs/
+
+# Model outputs: keep only figures and summary tables in git
+outputs/*
+!outputs/figures/
+!outputs/comparison.csv
+!outputs/data_report.md
+!outputs/postmeal_eval/
+outputs/postmeal_eval/*
+!outputs/postmeal_eval/summary.txt
+*.pt
