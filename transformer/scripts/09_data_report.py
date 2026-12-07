@@ -51,7 +51,7 @@ def save(fig, name):
 
 
 # ---- coverage ----
-SIG = [("glucose_obs", "Glucose (real reading)"), ("hr_obs", "Heart rate"),
+SIG = [("glucose_obs", "Glucose (value present)"), ("hr_obs", "Heart rate"),
        ("act_kcal_obs", "Activity calories"), ("mets_obs", "METs")]
 cov = g[[c for c, _ in SIG]].mean()
 fig, ax = plt.subplots(figsize=(8, 3.6))
@@ -82,7 +82,7 @@ ax.set_xlabel("Glucose (mg/dL)")
 ax.set_ylabel("Share of readings at or below")
 ax.set_xlim(40, 350)
 ax.legend(loc="lower right", fontsize=9)
-ax.set_title("Glucose distribution by health group (real Dexcom readings)")
+ax.set_title("Glucose distribution by health group (Dexcom values present in the release)")
 save(fig, "data_glucose_by_group.png")
 
 # ---- meals ----
@@ -134,7 +134,7 @@ lines = [
     "",
     f"- **{d.pid.nunique()} participants**, followed for a median of {days.median():.1f} days "
     f"(range {days.min():.1f}–{days.max():.1f}); {len(d):,} five-minute steps.",
-    f"- **Glucose (Dexcom G6, native 5 min):** {d.glucose_obs.mean():.0%} of steps are real readings; "
+    f"- **Glucose (Dexcom G6, native 5 min):** {d.glucose_obs.mean():.0%} of steps have a glucose value (the release is pre-interpolated to 1 min; gaps > 15 min left empty here); "
     f"median {d.loc[d.glucose_obs == 1, 'glucose'].median():.0f} mg/dL; "
     f"{d.loc[d.glucose_obs == 1, 'glucose'].between(70, 180).mean():.0%} of readings in 70–180 mg/dL.",
     f"- **Wearables:** heart rate recorded {d.hr_obs.mean():.0%} of the time, activity calories "

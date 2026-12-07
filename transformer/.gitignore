@@ -1,6 +1,7 @@
 # Data: CGMacros and GlucoFM-Bench are CC BY-NC-SA 4.0 -- rebuild with scripts/00_download_data.sh
 data/raw/
-data/processed/
+data/processed/*
+!data/processed/splits.json
 *.parquet
 *.npz
 

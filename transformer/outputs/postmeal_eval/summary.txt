@@ -8,9 +8,13 @@ subset        model
 all_meals     T1_g_scratch          39.05  17.82    -37.95  1003.06  485.77      19.26    1610
               T2_g_pre              38.78  17.89    -37.61   994.48  487.86      18.74    1610
               T3_gm_pre             27.76  12.97    -16.70   755.24  329.01      13.81    1610
+              T3f_gm_pmw            26.61  10.87    -11.36   750.20  274.92      14.23    1610
               T3f_gm_pre_future     25.57   9.98    -12.19   722.25  262.89      13.62    1610
+              T3f_gm_reg            26.71  11.45    -11.88   757.16  285.04      14.01    1610
               T4_gmw_pre            28.41  13.01    -15.41   776.26  325.97      13.78    1610
+              T4f_gmw_pmw           27.10  11.54    -10.96   771.18  288.04      13.72    1610
               T4f_gmw_pre_future    27.34  12.66    -12.60   760.67  304.42      14.12    1610
+              T4f_gmw_reg           27.00  11.95    -12.35   757.13  299.75      13.95    1610
               linear_extrap         42.57  17.07    -34.44  1100.35  465.48      32.08    1610
               persistence           42.01  18.10    -41.26  1094.47  507.95      39.71    1610
               ridge_g               37.78  18.63    -36.06   965.63  493.32      18.88    1610
@@ -19,9 +23,13 @@ all_meals     T1_g_scratch          39.05  17.82    -37.95  1003.06  485.77     
 highact_meals T1_g_scratch          36.65  28.15    -34.78   952.03  797.30      18.48     356
               T2_g_pre              36.26  28.28    -34.81   939.28  797.08      21.07     356
               T3_gm_pre             26.16  19.93    -12.87   709.40  562.88      15.64     356
+              T3f_gm_pmw            24.46  18.04     -5.83   735.94  501.15      14.77     356
               T3f_gm_pre_future     24.77  15.88     -6.27   716.61  450.01      14.39     356
+              T3f_gm_reg            25.58  18.78     -6.79   765.37  537.34      15.03     356
               T4_gmw_pre            26.23  19.95    -11.29   748.62  553.90      15.27     356
+              T4f_gmw_pmw           26.40  23.12    -13.82   748.71  636.12      13.74     356
               T4f_gmw_pre_future    26.48  20.05    -13.21   742.07  574.38      15.42     356
+              T4f_gmw_reg           26.73  22.41    -14.95   732.32  631.61      14.73     356
               linear_extrap         40.88  29.82    -33.57  1060.70  866.30      33.68     356
               persistence           40.02  28.20    -39.63  1050.09  803.75      36.44     356
               ridge_g               34.62  29.17    -33.14   893.20  803.97      19.06     356
@@ -30,9 +38,13 @@ highact_meals T1_g_scratch          36.65  28.15    -34.78   952.03  797.30     
 lowact_meals  T1_g_scratch          40.01  18.08    -39.08  1028.01  491.63      20.10    1242
               T2_g_pre              39.79  18.16    -38.72  1023.09  495.99      19.12    1242
               T3_gm_pre             28.57  13.05    -18.44   763.58  334.47      13.34    1242
+              T3f_gm_pmw            27.43  11.67    -13.73   758.84  296.73      14.14    1242
               T3f_gm_pre_future     26.44  10.93    -14.48   735.26  293.85      13.59    1242
+              T3f_gm_reg            27.45  12.10    -13.98   763.05  305.93      13.86    1242
               T4_gmw_pre            29.04  13.18    -16.78   783.69  335.56      13.71    1242
+              T4f_gmw_pmw           27.11  11.82    -11.07   770.68  304.92      13.44    1242
               T4f_gmw_pre_future    27.57  13.10    -12.91   762.86  314.63      13.84    1242
+              T4f_gmw_reg           27.00  12.37    -12.52   753.38  318.15      13.62    1242
               linear_extrap         43.07  17.41    -35.03  1120.55  470.41      30.94    1242
               persistence           42.97  18.27    -42.16  1124.42  513.11      40.43    1242
               ridge_g               38.79  18.84    -37.21   992.71  499.14      19.00    1242
@@ -45,9 +57,13 @@ horizon_min model
 30          T1_g_scratch           16.29             17.36            16.46
             T2_g_pre               16.13             17.21            16.36
             T3_gm_pre              15.37             16.45            15.50
+            T3f_gm_pmw             15.35             16.51            15.46
             T3f_gm_pre_future      15.33             16.55            15.45
+            T3f_gm_reg             15.40             16.53            15.54
             T4_gmw_pre             15.42             16.62            15.50
+            T4f_gmw_pmw            15.11             16.06            15.18
             T4f_gmw_pre_future     15.12             16.08            15.22
+            T4f_gmw_reg            15.13             15.96            15.23
             linear_extrap          27.01             31.28            26.58
             persistence            19.21             21.05            19.08
             ridge_g                16.97             18.25            16.99
@@ -56,9 +72,13 @@ horizon_min model
 60          T1_g_scratch           22.47             22.86            23.16
             T2_g_pre               22.27             22.68            22.96
             T3_gm_pre              21.34             22.00            21.86
+            T3f_gm_pmw             21.46             22.42            21.95
             T3f_gm_pre_future      21.25             22.13            21.74
+            T3f_gm_reg             21.51             22.60            21.99
             T4_gmw_pre             21.51             22.25            21.90
+            T4f_gmw_pmw            21.09             21.77            21.42
             T4f_gmw_pre_future     21.05             21.75            21.53
+            T4f_gmw_reg            21.16             21.98            21.54
             linear_extrap          50.02             56.15            49.45
             persistence            26.72             28.67            26.75
             ridge_g                24.10             25.54            24.25
@@ -71,9 +91,13 @@ horizon_min model
 30          T1_g_scratch          14.11        15.68  19.32
             T2_g_pre              13.98        15.38  19.30
             T3_gm_pre             13.30        14.70  18.36
+            T3f_gm_pmw            13.36        14.68  18.26
             T3f_gm_pre_future     13.40        14.56  18.26
+            T3f_gm_reg            13.30        14.77  18.37
             T4_gmw_pre            13.46        14.68  18.37
+            T4f_gmw_pmw           13.23        14.30  18.07
             T4f_gmw_pre_future    13.13        14.36  18.11
+            T4f_gmw_reg           13.19        14.28  18.18
             linear_extrap         25.93        26.39  28.88
             persistence           16.22        18.44  23.28
             ridge_g               15.06        16.00  20.13
@@ -82,9 +106,13 @@ horizon_min model
 60          T1_g_scratch          16.39        20.98  30.70
             T2_g_pre              16.28        20.76  30.41
             T3_gm_pre             15.97        19.75  28.92
+            T3f_gm_pmw            16.36        20.01  28.59
             T3f_gm_pre_future     16.27        19.77  28.27
+            T3f_gm_reg            16.34        20.03  28.73
             T4_gmw_pre            16.31        19.94  28.89
+            T4f_gmw_pmw           16.26        19.61  27.97
             T4f_gmw_pre_future    16.03        19.54  28.16
+            T4f_gmw_reg           16.25        19.57  28.24
             linear_extrap         44.59        48.90  57.13
             persistence           19.64        25.29  35.95
             ridge_g               18.84        22.41  31.68
@@ -126,6 +154,22 @@ T4f_gmw_pre_future        T4_gmw_pre peak_mae        all_meals           60 45  
 T4f_gmw_pre_future        T4_gmw_pre peak_mae    highact_meals           60 36     0.2514      -0.2563         0.5556 0.9814
 T4f_gmw_pre_future        T4_gmw_pre iauc_mae        all_meals           60 45   -15.5931     -23.6663         0.5556 0.4877
 T4f_gmw_pre_future        T4_gmw_pre iauc_mae    highact_meals           60 36    -6.5572      -9.6227         0.5556 0.5497
+       T4f_gmw_reg        T3f_gm_reg      mae         postmeal           30 45    -0.2677      -0.2971         0.6667 0.0124
+       T4f_gmw_reg        T3f_gm_reg      mae         postmeal           60 45    -0.3453      -0.3287         0.6444 0.0252
+       T4f_gmw_reg        T3f_gm_reg      mae postmeal_highact           30 44    -0.5712      -0.6259         0.7045 0.0058
+       T4f_gmw_reg        T3f_gm_reg      mae postmeal_highact           60 44    -0.6185      -0.7402         0.6364 0.0421
+       T4f_gmw_reg        T3f_gm_reg peak_mae        all_meals           60 45     0.2895       0.0787         0.4667 0.7373
+       T4f_gmw_reg        T3f_gm_reg peak_mae    highact_meals           60 36     1.1491       0.7220         0.4722 0.4601
+       T4f_gmw_reg        T3f_gm_reg iauc_mae        all_meals           60 45    -0.0236       5.1420         0.4889 0.7713
+       T4f_gmw_reg        T3f_gm_reg iauc_mae    highact_meals           60 36   -33.0509     -28.5880         0.5833 0.4140
+       T4f_gmw_pmw        T3f_gm_pmw      mae         postmeal           30 45    -0.2379      -0.2680         0.6667 0.0120
+       T4f_gmw_pmw        T3f_gm_pmw      mae         postmeal           60 45    -0.3693      -0.4976         0.6000 0.0329
+       T4f_gmw_pmw        T3f_gm_pmw      mae postmeal_highact           30 44    -0.4523      -0.6187         0.7273 0.0294
+       T4f_gmw_pmw        T3f_gm_pmw      mae postmeal_highact           60 44    -0.6548      -0.9269         0.6364 0.0590
+       T4f_gmw_pmw        T3f_gm_pmw peak_mae        all_meals           60 45     0.4916      -0.1845         0.5556 0.7713
+       T4f_gmw_pmw        T3f_gm_pmw peak_mae    highact_meals           60 36     1.9408       0.9521         0.3889 0.2716
+       T4f_gmw_pmw        T3f_gm_pmw iauc_mae        all_meals           60 45    20.9807      -0.4704         0.5333 0.7885
+       T4f_gmw_pmw        T3f_gm_pmw iauc_mae    highact_meals           60 36    12.7721      14.2717         0.4722 0.7621
          ridge_gmw          ridge_gm      mae         postmeal           30 45    -0.1068      -0.1037         0.7333 0.0002
          ridge_gmw          ridge_gm      mae         postmeal           60 45    -0.0244      -0.0375         0.5556 0.4072
          ridge_gmw          ridge_gm      mae postmeal_highact           30 44    -0.0434      -0.0733         0.5909 0.2119

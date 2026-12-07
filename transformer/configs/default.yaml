@@ -36,7 +36,7 @@ pretrain:
 
 splits:
   n_folds: 5
-  n_val_per_fold: 5          # held-out training participants for early stopping / model selection
+  n_val_per_fold: 5          # target size; per-group rounding gives 6 (2 per group). Do not change: it would change splits.json
   seed: 520
 
 model:
