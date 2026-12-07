@@ -62,9 +62,12 @@ def to_grid(raw: pd.DataFrame, pid: str, target_sensor: str = "dexcom",
     out["act_kcal"] = r["Calories (Activity)"].sum(min_count=1) if "Calories (Activity)" in raw else np.nan
     out["mets"] = (r["METs"].mean() / 10.0) if "METs" in raw else np.nan
 
-    # Meals: events. Scale macros by % consumed when available.
+    # Meals: events, macros used AS RECORDED. The data dictionary defines Carbs etc. as the estimate
+    # "in the consumed meal", so they already reflect what was eaten. "Amount Consumed" is NOT used:
+    # its coding differs between files (0-100 %, 1-9, or up to 900), and scaling by it shrank meals
+    # ~100x for participants 016-023 and 030 and multiplied others up to 9x.
     meal_rows = raw[raw["Meal Type"].notna()].copy() if "Meal Type" in raw else raw.iloc[:0].copy()
-    frac = meal_rows.get("Amount Consumed", pd.Series(100.0, index=meal_rows.index)).fillna(100.0) / 100.0
+    frac = 1.0
     meals = pd.DataFrame(index=meal_rows.index)
     for src, dst in [("Carbs", "carbs"), ("Protein", "protein"), ("Fat", "fat"),
                      ("Fiber", "fiber"), ("Calories", "meal_kcal")]:

@@ -29,7 +29,7 @@ python3 -m venv .venv && .venv/bin/pip install --no-cache-dir -r requirements.tx
 
 **Two forecasting modes.** By default the model sees only the past (a real forecast). With `--future-covariates` (`FUTURE=1` in `slurm/finetune.sbatch`) it also gets the meals and activity actually recorded during the next hour. This is a "what happens if they're active after the meal" scenario, which matches how the ODE uses observed activity. Report the two modes separately: the scenario mode uses information that a live forecast wouldn't have.
 
-**Meal response metrics** (`metrics.meal_response`): the forecast made at each meal is compared with the real readings over the next `windows.meal_response_min` minutes (peak, iAUC above the meal-time reading, time to peak). The ODE side should score its simulations with the same function.
+**Meal response metrics** (`metrics.meal_response`): the forecast made at each meal is compared with the recorded glucose over the next `windows.meal_response_min` minutes (peak, iAUC above the meal-time reading, time to peak). The ODE side should score its simulations with the same function.
 
 Smoke test of any training run (CPU, about 1 min): `python3 scripts/05_train.py --stage finetune --fold 0 --variant gmw --smoke`
 
@@ -45,7 +45,7 @@ See [HANDOFF.md](HANDOFF.md) for how to score the ODE and hybrid. The draft writ
 - **Target CGM is Dexcom G6.** Its native sampling is 5 min. Libre Pro is natively 15 min and was interpolated to 1 min in the release, which makes its errors look artificially low. Switch with `data.target_sensor`.
 - **Glucose gaps.** Gaps of 15 min or less are linearly filled. Longer gaps split the series into segments, and windows never cross a segment. Filled targets are excluded from metrics (`y_obs`).
 - **Wearables.** HR is averaged over each 5-min bin, activity calories are summed, and METs are averaged (stored ×10 in the raw data). 11 participants have no `METs` column, so every wearable channel gets an `*_obs` mask instead of zero-imputation alone.
-- **Meals.** Meals are event features (log1p macros at the meal-start step), scaled by % consumed. Implausible entries (e.g. 2283 g carbs) are capped (`data.meal_caps`).
+- **Meals.** Meals are event features (log1p macros at the meal-start step), used **as recorded**. The data dictionary defines the macros as the amount in the consumed meal. "Amount Consumed" is not used, because its coding differs between files (0–100 %, 1–9, or up to 900). A few implausible entries (e.g. 761 g carbs) are capped (`data.meal_caps`).
 - **Leakage controls:**
   - Splits are by participant.
   - Covariate scaling is fit on training participants only.
