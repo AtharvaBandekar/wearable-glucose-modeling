@@ -132,7 +132,7 @@ The estimates were very stable across folds.
   - It lowered peak glucose by only 1.5–2.2 mg/dL.
   - Later bouts mainly lowered glucose after the peak (iAUC −45 to −186 mg/dL·min for bouts at 60–120 minutes).
   - The effect is small because the fitted activity coefficient `eta` is small.
-  - The hybrid's learned multipliers averaged 1.15–1.71 per fold (Manogna's section). So the fitted `eta` may understate activity's effect. These timing results describe the fitted ODE, not the true size of the effect.
+  - The hybrid's learned multipliers averaged 1.15–1.71 per fold (Manogna's section). This could mean the fitted `eta` understates activity's effect. The multiplier could also be correcting other ODE errors, because it is learned from everything the transformer sees, not only activity. These timing results describe the fitted ODE, not the true size of the effect.
 
 ## Limitations
 - **No insulin.** Without insulin measurements, insulin-dependent disposal is absorbed into the shared clearance term `k_g`. Differences in insulin sensitivity between people are not modeled.
