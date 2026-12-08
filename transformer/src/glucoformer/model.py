@@ -58,7 +58,8 @@ class GlucoFormer(nn.Module):
         B, _, C = x.shape
         return x.reshape(B, n, self.P, C).reshape(B, n, self.P * C)
 
-    def forward(self, x_past: torch.Tensor, x_future: torch.Tensor | None = None) -> dict:
+    def forward(self, x_past: torch.Tensor, x_future: torch.Tensor | None = None,
+                return_hidden: bool = False) -> dict:
         B = x_past.shape[0]
         g = x_past[..., :1]                                   # (B, L, 1) scaled glucose
         cov = x_past[..., 1:] * self.cov_mask                 # (B, L, n_cov)
@@ -72,4 +73,7 @@ class GlucoFormer(nn.Module):
         hf = self.norm(h[:, self.n_past:])                    # (B, n_fut, d)
         delta = self.glucose_head(hf).reshape(B, -1)          # (B, H) scaled change from last value
         act = F.softplus(self.activity_head(hf)).reshape(B, -1)
-        return {"delta": delta, "activity_effect": act}
+        out = {"delta": delta, "activity_effect": act}
+        if return_hidden:
+            out["hidden"] = hf                                # (B, n_fut, d) horizon-token states
+        return out

@@ -1,6 +1,6 @@
 # Wearable-informed post-meal glucose forecasting: transformer component
 
-*Draft for the BIOINF 520 report. Items marked **[TODO]** need the ODE / hybrid results (Atharva).*
+*Draft for the BIOINF 520 report (transformer side + the three-model comparison). The ODE itself is described in Atharva's section.*
 
 ## Research question
 Do wearable signals (heart rate, activity) improve the prediction of post-meal glucose beyond glucose history and meal information? We answer this with a pretrained transformer forecaster, compared against simple baselines here and against a physiological ODE model and an ODE–transformer hybrid (Atharva's part).
@@ -39,6 +39,11 @@ Data facts are in `outputs/data_report.md` and `figures/data_*.png`. Coverage: 9
   - T4: T3 + wearables
   - T3f / T4f: same as T3 / T4, but the model also receives the meals and activity recorded during the forecast hour. This "scenario" mode matches how the ODE is driven by observed activity, and is reported separately from true forecasts.
 - **Baselines:** last value carried forward, linear extrapolation, and ridge regression on glucose lags (+ meals, + wearables).
+- **ODE (Atharva):** a reduced meal + activity model (two-compartment gut absorption, heart-rate-driven activity state, activity-dependent glucose clearance `eta·a·G`). Five parameters are fitted per fold on the training participants' post-meal windows, and it is driven by the meals and heart rate recorded during the forecast hour.
+- **Hybrid (two-stage):** the fitted ODE with its parameters fixed, plus a per-step activity multiplier m(t) ∈ [0, 5] that scales the clearance term, `eta·m(t)·a·G`.
+  - m(t) is produced from the frozen T4f transformer's horizon representation by its activity head (≈600 weights, initialised so that m = 1, i.e. the plain ODE). The head is the only part that is trained.
+  - Training goes through a PyTorch port of the ODE that reproduces the original NumPy solver exactly (max difference 0.0 mg/dL), on the same training windows as the ODE fit, with early stopping on validation participants.
+  - Because the ODE is identical with and without the multiplier, hybrid vs ODE isolates what the transformer's activity information adds.
 - **Metrics:**
   - MAE / RMSE at 30 and 60 min, computed per participant and then averaged.
   - Post-meal subset: forecasts made 0–3 h after a meal.
@@ -94,14 +99,34 @@ We therefore kept the original settings, chosen on validation participants only.
 - **The direction of the wearable effect held in every setting.** T4f beat T3f in high-activity windows at 30 min by −0.48 / −0.50 / −0.51 mg/dL (p = 0.07 / 0.04 / 0.01). In both variant settings the gain was also significant across all post-meal windows at both horizons (p = 0.01–0.04).
 - Overall: a consistent but small benefit, statistically borderline in any single setting.
 
-**[TODO]** ODE and hybrid results on the same folds and meals, scored with the same code.
+**ODE, transformer and hybrid** (same folds, windows, meals and scoring code; future-activity mode for all three). Mean over 45 participants, mg/dL:
+
+| Model | Post-meal 30 min | Post-meal 60 min | High activity, 30 min | Meal peak error | Meal iAUC error |
+|---|---|---|---|---|---|
+| Last value | 19.2 | 26.7 | 21.1 | 42.0 | 1094 |
+| ODE | 17.6 | 23.0 | 18.9 | 29.9 | 831 |
+| Hybrid (ODE + T4f multiplier) | 16.8 | 22.2 | 17.5 | 29.1 | 814 |
+| Ridge + meals + wearables | 16.0 | 22.9 | 17.1 | 27.9 | 774 |
+| T4f transformer | **14.9** | **20.8** | **16.0** | **25.8** | **730** |
+
+1. **The transformer's activity information improves the physiological model.** Hybrid vs ODE:
+   - Post-meal MAE −0.78 mg/dL at 30 min (better for all 45 participants) and −0.88 at 60 min, both p < 0.0001.
+   - Peak error −0.77 mg/dL (p < 0.001) and iAUC error −17 mg/dL·min (p < 0.001).
+2. **The gain is about twice as large after high-activity meals:** −1.39 mg/dL at 30 min and −1.85 at 60 min (p < 0.0001). This is where an activity-specific correction should matter most.
+3. **The learned multipliers are personal and mostly above 1.** The mean per fold is 1.15–1.71, and the 5th–95th percentile range is about 0.2–4.8. The fitted ODE underestimates how much activity lowers glucose for many people in many situations, and the size of the correction varies widely between people and moments.
+4. **The pure transformer remains the most accurate:** 14.9 vs 16.8 mg/dL post-meal at 30 min; it beats the hybrid on all post-meal and meal-response metrics (p ≤ 0.017), except in high-activity windows at 60 min (p = 0.12) and peak error after high-activity meals (p = 0.08), where the gap is smaller and not significant. Adding one learned correction does not close the gap between a 5-parameter physiological model and a data-driven forecaster. The hybrid's value is interpretability: its forecast is still the ODE's, with an explicit, inspectable activity gain.
+5. **The ODE is also worst for T2D:** 22.0 vs 14.8 mg/dL for healthy participants at 30 min post-meal. The hybrid narrows this to 20.9 vs 14.2.
+
+Caveats:
+- In the ODE, a(t) is driven by heart rate relative to each person's 10th percentile, so it is rarely exactly zero. The multiplier can therefore also act as a general glucose-lowering correction, not purely an exercise effect.
+- The hybrid head was still improving very slightly when it reached its 40-epoch limit (about 0.005 mg/dL per epoch).
 
 ## Limitations
 - 45 participants and about 10 days each: small differences cannot be resolved, and the transformer overfits during fine-tuning.
 - Scenario-mode results use activity that a real-time forecaster would not have yet.
 - Some glucose rises have no logged meal (see `figures/data_example_day.png`), which limits every model.
 - The 60-min meal-response window is shorter than the 2–3 h of a full post-meal response.
-- Multiple comparisons are uncorrected.
+- Multiple comparisons are uncorrected (the hybrid-vs-ODE differences, p < 0.0001, would survive any standard correction).
 - The released CGMacros glucose was already interpolated onto a 1-min grid by the dataset authors. About 1.75% of values lie on straight lines across sensor gaps of 20–56 min, and we counted them as observed. This affects all models equally but slightly flatters absolute errors.
 
 ## Reproducibility
