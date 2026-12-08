@@ -27,20 +27,20 @@ For each test participant in each fold:
 
 **Compare the ODE with T3f / T4f**, which also see the activity recorded after the meal, not with T3 / T4, which see only the past.
 
-## 3. Results so far (transformer side)
+## 3. Results so far (transformer side, after the meal fix)
 
 Post-meal MAE in mg/dL, mean over 45 participants:
 
 | Model | 30 min | 60 min | Peak error, 60 min after meal |
 |---|---|---|---|
 | Last value carried forward | 19.2 | 26.7 | 42.0 |
-| Ridge + meals + wearables | 16.2 | 23.1 | 30.0 |
-| T3f transformer + meals | 15.3 | 21.3 | 25.6 |
-| T4f transformer + meals + wearables | 15.1 | 21.1 | 27.3 |
+| Ridge + meals + wearables | 16.0 | 22.9 | 27.9 |
+| T3f transformer + meals | 15.2 | 21.0 | 25.4 |
+| T4f transformer + meals + wearables | 14.9 | 20.8 | 25.8 |
 
-- Wearables lower post-meal error only when the model sees activity after the meal: −0.47 mg/dL in high-activity windows at 30 min (Wilcoxon p = 0.006, uncorrected).
+- Wearables lower post-meal error only when the model sees activity after the meal. In high-activity windows: −0.48 mg/dL at 30 min (p = 0.07) and −0.54 at 60 min (p = 0.017). The direction is the same in all three training settings.
 - They don't improve peak or iAUC error.
-- Errors are largest for the T2D group.
+- Errors are largest for the T2D group (17.9 vs 13.0 mg/dL for healthy participants at 30 min).
 
 ## 4. Decisions for us to make together
 
