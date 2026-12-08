@@ -146,14 +146,14 @@ The estimates were very stable across folds.
 - **Observational data.** The sensitivity analysis shows the behavior of the fitted model, not a measured or causal effect of exercise timing. Nothing here is a clinical recommendation.
 
 ## References
-Seven of the nine were confirmed by search. Two still need checking: reference 6 (volume, pages, DOI) and reference 8 (author list).
+All nine were checked online against PubMed/PMC, Crossref or the publisher.
 
 1. Bergman RN, Ider YZ, Bowden CR, Cobelli C. Quantitative estimation of insulin sensitivity. *Am J Physiol.* 1979;236(6):E667–E677. doi:10.1152/ajpendo.1979.236.6.E667
 2. Hovorka R, Canonico V, Chassin LJ, et al. Nonlinear model predictive control of glucose concentration in subjects with type 1 diabetes. *Physiol Meas.* 2004;25(4):905–920. doi:10.1088/0967-3334/25/4/010
 3. Dalla Man C, Rizza RA, Cobelli C. Meal simulation model of the glucose-insulin system. *IEEE Trans Biomed Eng.* 2007;54(10):1740–1749. doi:10.1109/TBME.2007.893506
 4. Breton MD. Physical activity—the major unaccounted impediment to closed loop control. *J Diabetes Sci Technol.* 2008;2(1):169–174. doi:10.1177/193229680800200127
 5. Dalla Man C, Breton MD, Cobelli C. Physical activity into the meal glucose-insulin model of type 1 diabetes: in silico studies. *J Diabetes Sci Technol.* 2009;3(1):56–67. doi:10.1177/193229680900300107
-6. Roy A, Parker RS. Dynamic modeling of exercise effects on plasma glucose and insulin levels. *J Diabetes Sci Technol.* 2007;1(3):338–347. **[Check volume, pages and DOI: the search found the paper (PMC2769581) but did not confirm these details.]**
+6. Roy A, Parker RS. Dynamic modeling of exercise effects on plasma glucose and insulin levels. *J Diabetes Sci Technol.* 2007;1(3):338–347. doi:10.1177/193229680700100305
 7. Gutierrez-Osuna R, Kerr D, Mortazavi B, Das A. CGMacros: a scientific dataset for personalized nutrition and diet monitoring (version 1.0.0). PhysioNet. 2025. doi:10.13026/3z8q-x658
-8. CGMacros: a pilot scientific dataset for personalized nutrition and diet monitoring. *Sci Data.* 2025;12(1):1557. doi:10.1038/s41597-025-05851-7 **[Add the author list: not confirmed by the search.]**
+8. Das A, Kerr D, Glantz N, Bevier W, Santiago R, Gutierrez-Osuna R, Mortazavi BJ. CGMacros: a pilot scientific dataset for personalized nutrition and diet monitoring. *Sci Data.* 2025;12(1):1557. doi:10.1038/s41597-025-05851-7
 9. Goldberger AL, Amaral LAN, Glass L, et al. PhysioBank, PhysioToolkit, and PhysioNet: components of a new research resource for complex physiologic signals. *Circulation.* 2000;101(23):e215–e220.
