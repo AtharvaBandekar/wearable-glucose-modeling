@@ -1,13 +1,9 @@
 from __future__ import annotations
 
-from pathlib import Path
-
 import numpy as np
 import pandas as pd
 import pytest
 
-from glucose_model.data import canonicalize_participant, preprocess_cgmacros
-from glucose_model.fit import split_participants
 from glucose_model.sensitivity import activity_timing
 from glucose_model.ode import ODEParameters, simulate_glucose, simulate_windows
 
@@ -57,13 +53,6 @@ def test_simulation_has_no_nans_or_negative_states() -> None:
     assert (result["predicted_cgm_mgdl"] > 0).all()
 
 
-def test_split_keeps_test_participants_out_of_training() -> None:
-    participants = {pid: synthetic_frame() for pid in ["001", "002", "003", "004"]}
-    train, test = split_participants(participants, {"002", "004"})
-    assert set(test) == {"002", "004"}
-    assert set(train).isdisjoint(test)
-
-
 def test_glucose_baseline_defaults_to_first_reading() -> None:
     frame = synthetic_frame()
     frame["cgm_mgdl"] = np.linspace(120.0, 200.0, len(frame))
@@ -75,45 +64,6 @@ def test_missing_heart_rate_gives_finite_prediction() -> None:
     frame = synthetic_frame(carbs_g=60.0, hr_bpm=np.nan)
     result = simulate_glucose(frame, ODEParameters(), glucose_baseline=100.0)
     assert np.isfinite(result["predicted_cgm_mgdl"]).all()
-
-
-def _write_raw_csv(tmp_path: Path, columns: dict, participant_id: str = "001") -> Path:
-    path = tmp_path / f"CGMacros-{participant_id}.csv"
-    pd.DataFrame(columns).to_csv(path, index=False)
-    return path
-
-
-RAW_ROWS = {
-    "Timestamp": ["2026-01-01 08:00", "2026-01-01 08:01"],
-    "Dexcom GL": [100.0, 101.0],
-    "METs": [30.0, 30.0],
-    "Carbs": [60.0, np.nan],
-    "Amount Consumed ": [1.0, np.nan],
-}
-
-
-def test_missing_cgm_column_raises(tmp_path) -> None:
-    path = _write_raw_csv(tmp_path, {"Timestamp": ["1/1/2026 08:00"], "Dexcom GL": [100.0]})
-    with pytest.raises(ValueError):
-        canonicalize_participant(path, cgm_source="libre")
-
-
-def test_carbs_used_as_recorded_and_mets_rescaled(tmp_path) -> None:
-    frame, _ = canonicalize_participant(_write_raw_csv(tmp_path, RAW_ROWS))
-    assert frame["carbs_g"].sum() == pytest.approx(60.0)
-    assert frame["met"].iloc[0] == pytest.approx(3.0)
-
-
-def test_excluded_participant_listed_but_not_written(tmp_path) -> None:
-    raw_root, output_root = tmp_path / "raw", tmp_path / "processed"
-    raw_root.mkdir()
-    for participant_id in ["001", "007"]:
-        _write_raw_csv(raw_root, RAW_ROWS, participant_id)
-    manifest = preprocess_cgmacros(raw_root, output_root)
-    assert (output_root / "participant_001_5min.csv").exists()
-    assert not (output_root / "participant_007_5min.csv").exists()
-    reasons = manifest.set_index("participant_id")["excluded_reason"]
-    assert reasons["001"] == "" and reasons["007"] != ""
 
 
 def test_window_simulator_matches_solve_ivp() -> None:

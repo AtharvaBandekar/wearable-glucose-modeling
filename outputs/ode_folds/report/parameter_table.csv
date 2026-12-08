@@ -1,0 +1,8 @@
+parameter,units,meaning,status,lower_bound,upper_bound,mean,sd,min,max
+k1,1/min,"gut transfer, compartment 1 to 2",fitted (shared),0.002,0.5,0.0477493926006798,0.0006163060403875905,0.0472317445973494,0.0487454970588943
+k2,1/min,absorption from compartment 2,fitted (shared),0.002,0.3,0.04770520888976573,0.0006034580883171863,0.0472192771945787,0.048692067362692
+k_g,1/min,return of glucose toward baseline,fitted (shared),0.0002,0.1,0.0065863455295955805,0.0004832194426839465,0.0059009223151091,0.0070558324116372
+rho,mg/dL per g,glucose rise per gram of absorbed carbohydrate,fitted (shared),0.01,10.0,0.7667626895147286,0.05686453975607923,0.7109755348426245,0.8375810678144685
+eta,1/min per unit activity,extra glucose clearance per unit fractional HR rise,fitted (shared),1e-06,0.5,0.0021549476979750596,0.0002984213379898513,0.0017119116564693,0.0025228985696073
+tau_hr,min,heart-rate smoothing time constant (fixed),fixed,,,8.0,0.0,8.0,8.0
+tau_activity,min,delayed activity-effect time constant (fixed),fixed,,,45.0,0.0,45.0,45.0

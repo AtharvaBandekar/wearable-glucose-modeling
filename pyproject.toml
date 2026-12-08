@@ -12,6 +12,8 @@ dependencies = [
   "pandas>=2.0",
   "scipy>=1.10",
   "matplotlib>=3.7",
+  "pyyaml>=6.0",    # transformer/ config loader, used for the shared data and folds
+  "pyarrow>=14",    # parquet window metadata saved with the fold predictions
 ]
 
 [project.optional-dependencies]

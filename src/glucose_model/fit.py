@@ -3,13 +3,12 @@
 from __future__ import annotations
 
 from dataclasses import asdict
-from typing import Callable, Iterable
+from typing import Callable
 
 import numpy as np
-import pandas as pd
 from scipy.optimize import least_squares
 
-from .ode import ODEParameters, simulate_glucose
+from .ode import ODEParameters
 
 
 FIT_NAMES = ("k1", "k2", "k_g", "rho", "eta")
@@ -21,55 +20,6 @@ def _parameters_from_vector(vector: np.ndarray, fixed: ODEParameters) -> ODEPara
     values = asdict(fixed)
     values.update(dict(zip(FIT_NAMES, vector, strict=True)))
     return ODEParameters(**values)
-
-
-def split_participants(
-    participants: dict[str, pd.DataFrame],
-    test_ids: set[str],
-) -> tuple[dict[str, pd.DataFrame], dict[str, pd.DataFrame]]:
-    """Split participant frames into disjoint (train, test) dictionaries by ID."""
-    train = {pid: frame for pid, frame in participants.items() if pid not in test_ids}
-    test = {pid: frame for pid, frame in participants.items() if pid in test_ids}
-    return train, test
-
-
-def fit_shared_parameters(
-    participant_frames: Iterable[pd.DataFrame],
-    initial: ODEParameters = ODEParameters(),
-) -> tuple[ODEParameters, dict[str, object]]:
-    """Fit one bounded parameter vector across training participants only.
-
-    Returns the parameters and the optimizer status, so a fit that stops at its
-    evaluation limit is recorded instead of raising.
-    """
-    frames = [frame.copy() for frame in participant_frames]
-    if not frames:
-        raise ValueError("At least one training participant frame is required.")
-
-    initial_vector = np.array([getattr(initial, name) for name in FIT_NAMES])
-
-    def residuals(vector: np.ndarray) -> np.ndarray:
-        params = _parameters_from_vector(vector, initial)
-        all_residuals: list[np.ndarray] = []
-        for frame in frames:
-            simulated = simulate_glucose(frame, params)
-            observed = pd.to_numeric(simulated["cgm_mgdl"], errors="coerce").to_numpy(dtype=float)
-            predicted = simulated["predicted_cgm_mgdl"].to_numpy(dtype=float)
-            mask = np.isfinite(observed)
-            if mask.any():
-                all_residuals.append(predicted[mask] - observed[mask])
-        if not all_residuals:
-            raise ValueError("Training frames contain no observed CGM values.")
-        return np.concatenate(all_residuals)
-
-    fitted = least_squares(
-        residuals,
-        x0=initial_vector,
-        bounds=(LOWER_BOUNDS, UPPER_BOUNDS),
-        max_nfev=100,
-        verbose=0,
-    )
-    return _parameters_from_vector(fitted.x, initial), _fit_status(fitted)
 
 
 def fit_windows(

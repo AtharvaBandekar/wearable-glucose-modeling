@@ -2,6 +2,9 @@ data/raw/
 data/processed/
 outputs/*
 !outputs/.gitkeep
+!outputs/ode_folds/
+outputs/ode_folds/*
+!outputs/ode_folds/report/
 __pycache__/
 *.pyc
 .venv/

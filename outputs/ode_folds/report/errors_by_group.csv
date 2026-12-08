@@ -1,0 +1,5 @@
+horizon_min,model,healthy,prediabetes,t2d,all participants
+30,ODE,14.76,16.47,21.97,17.61
+30,persistence,16.22,18.44,23.28,19.21
+60,ODE,17.45,20.9,31.46,23.03
+60,persistence,19.64,25.29,35.95,26.72

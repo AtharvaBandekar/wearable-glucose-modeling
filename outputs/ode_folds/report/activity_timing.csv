@@ -1,0 +1,8 @@
+scenario,bout_start_min,peak_mgdl,time_to_peak_min,iauc_0_180_mgdl_min,peak_mgdl_vs_no_activity,iauc_0_180_mgdl_min_vs_no_activity
+no activity,,130.72,80,4065.03,0.0,0.0
+bout at -30 min,-30.0,128.63,80,3757.52,-2.09,-307.51
+bout at +0 min,0.0,128.52,80,3764.7,-2.21,-300.33
+bout at +30 min,30.0,129.24,75,3810.04,-1.48,-255.0
+bout at +60 min,60.0,130.51,75,3878.88,-0.22,-186.15
+bout at +90 min,90.0,130.72,80,3953.69,0.0,-111.35
+bout at +120 min,120.0,130.72,80,4020.16,0.0,-44.88
