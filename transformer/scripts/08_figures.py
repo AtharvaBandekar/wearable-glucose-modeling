@@ -44,7 +44,8 @@ NAMES = {"persistence": "Last value carried forward", "linear_extrap": "Linear e
          "T1_g_scratch": "T1 glucose, no pretraining", "T2_g_pre": "T2 glucose, pretrained",
          "T3_gm_pre": "T3 + meals", "T4_gmw_pre": "T4 + meals + wearables",
          "T3f_gm_pre_future": "T3f + meals (future activity mode)",
-         "T4f_gmw_pre_future": "T4f + meals + wearables (future activity mode)"}
+         "T4f_gmw_pre_future": "T4f + meals + wearables (future activity mode)",
+         "ODE": "ODE (Atharva)", "HYB_T4f_ODE": "Hybrid: ODE + T4f activity multiplier"}
 
 win = pd.read_csv(OUT / "postmeal_eval" / "window_errors_per_participant.csv", dtype={"pid": str})
 
@@ -84,6 +85,7 @@ save(fig, "fig1_wearable_gain.png")
 # ---------- Figure 2: post-meal MAE, every model ----------
 ORDER = ["persistence", "ridge_g", "ridge_gm", "ridge_gmw", "T1_g_scratch", "T2_g_pre",
          "T3_gm_pre", "T4_gmw_pre", "T3f_gm_pre_future", "T4f_gmw_pre_future"]
+ORDER = ORDER[:1] + [m for m in ("ODE", "HYB_T4f_ODE") if m in set(win.model)] + ORDER[1:]
 fig, axes = plt.subplots(1, 2, figsize=(10, 4.6), sharey=True)
 for ax, h in zip(axes, (30, 60)):
     s = win[(win.subset == "postmeal") & (win.horizon_min == h)].groupby("model").mae.mean().reindex(ORDER)

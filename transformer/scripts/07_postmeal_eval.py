@@ -36,6 +36,7 @@ ACT_Q = W.get("high_activity_quantile", 0.75)
 PAIRS = [("T4_gmw_pre", "T3_gm_pre"), ("T4f_gmw_pre_future", "T3f_gm_pre_future"),
          ("T3f_gm_pre_future", "T3_gm_pre"), ("T4f_gmw_pre_future", "T4_gmw_pre"),
          ("T4f_gmw_reg", "T3f_gm_reg"), ("T4f_gmw_pmw", "T3f_gm_pmw"),
+         ("HYB_T4f_ODE", "ODE"), ("HYB_T4f_ODE", "T4f_gmw_pre_future"), ("T4f_gmw_pre_future", "ODE"),
          ("ridge_gmw", "ridge_gm")]
 
 
